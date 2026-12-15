@@ -236,6 +236,7 @@
     return null;
   }
 
+  var RULING = /\b(machine|hand)[ -]?(slaughter|kill|cut)\w*|\bstun(ned|ning)?\b|\bgelatin|\brennet|\bE ?\d{3}\b|\b(seafood|prawns?|shellfish|crab|lobster|mussels?|squid|octopus)\b.*\b(halal|haram)|\b(halal|haram)\b.*\b(seafood|prawns?|shellfish|crab|lobster|mussels?|squid|octopus)\b|\b(permissible|allowed|makruh|mashbooh|doubtful)\b.*\b(islam|muslims?)\b|\b(halal|haram)\b.*\bin islam\b|\bis (it|this|that) (halal|haram)\b/i;
   var AREA_STOP = ' near food halal best good city town centre center central park north south east west the high street new old green hill ';
   function findFood(q) {
     var nq = norm(q);
@@ -563,6 +564,11 @@
       return Promise.resolve();
     }
 
+    // Is something halal in Islam? Never answered by the chat or the AI: scholars differ
+    if (RULING.test(q)) {
+      bot('That\'s a question for scholars, and they don\'t all agree, so please ask a local imam or scholar you trust. Hunt Halal shows how each place is halal where we know it (for example HMC or HFA certified, hand slaughtered, or confirmed by the owner), so you can choose places that fit your own standard.');
+      return Promise.resolve();
+    }
     var wantsNear = /\b(near me|nearby|close to me|around me|near here|closest|nearest|my area|local)\b/.test(nq);
     var food = findFood(q);
     var aboutUs = nq.replace(/\bhunt halal\b/g, 'it');
