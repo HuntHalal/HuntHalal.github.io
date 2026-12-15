@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="description" content="How Hunt Halal collects, uses and protects your personal data, and your rights under UK GDPR.">
 <link rel="canonical" href="https://hunthalal.com/privacy">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fwqowkefvxrsqvrsxewt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy policy · Hunt Halal</title>
@@ -21,7 +21,7 @@ a{color:var(--red)}.card h2{margin-top:0}nav a{margin-right:14px;font-size:14px}
 </style></head><body><main>
 <a href="/" class="brand" style="text-decoration:none">Hunt Halal</a>
 <nav><a href="privacy">Privacy policy</a><a href="terms">Terms of use</a><a href="delete-account">Delete your account</a></nav>
-<h1>Privacy policy</h1><p class="muted">Last updated 17 November 2026</p>
+<h1>Privacy policy</h1><p class="muted">Last updated 15 December 2026</p>
 <h2>Who we are</h2>
 <p>Hunt Halal is an app for finding and reviewing halal food in the UK. It is run by DTA Digital Studio Ltd (&quot;we&quot;, &quot;us&quot;), a company registered in England and Wales (company number 17585395), registered office The Globe Centre, St James Square, Accrington, BB5 0RE. We are responsible for your personal information under UK data protection law (the UK GDPR and the Data Protection Act 2018). We are registered with the Information Commissioner&#39;s Office (ICO), registration number ZC306347.</p>
 <p>Questions or requests about your information: contact@hunthalal.com. Post: DTA Digital Studio Ltd, The Globe Centre, St James Square, Accrington, BB5 0RE.</p>
@@ -61,10 +61,14 @@ a{color:var(--red)}.card h2{margin-top:0}nav a{margin-right:14px;font-size:14px}
 <p>A notifications service: delivers notifications to your phone.</p>
 <p>Open map services: show the map. Your phone asks them for map pictures, like any map website.</p>
 <p>Code delivery services: deliver the map's code to your phone only if it isn't already built into the app.</p>
+<p>AI services (Cloudflare and Groq): write replies to some questions asked in the chat on our website (see below).</p>
 <p>A postcode lookup service: when you search for a town or postcode, what you typed is sent to it to find where that is on the map.</p>
 <p>These companies only use your information to provide their service to us. Some are based outside the UK; where that's the case, the transfer is protected by the safeguards UK law requires (such as the UK's approved contract terms or the UK-US data bridge).</p>
 <p>What you post publicly (reviews, comments, photos, public lists, your display name, profile photo and Hunt Score) can be seen by anyone using Hunt Halal. People who follow you may see that you've reviewed a place they're looking at. Anyone can see who liked a post, and how many people liked a comment. Lists you make private are only visible to you.</p>
 <p>We may share information with the police or other authorities if the law requires it, or to protect someone from serious harm.</p>
+<h2>The chat on our website</h2>
+<p>The "Ask Hunt Halal" chat on hunthalal.com answers questions about halal food. You don't need an account and we don't ask for your name. Most questions are answered in your own browser. Questions the chat can't answer by itself are sent, with a short list of matching Hunt Halal places, to an AI service (Cloudflare or Groq) to write a reply. Please don't type personal details into the chat.</p>
+<p>To stop the free service being overused, we count how many questions come from each internet connection each day. The connection's address is stored only as a scrambled code, and the counts are deleted after 2 days. If you tap "near me", your browser asks first, and your location is only used in your browser to sort places by distance. It is not sent to us.</p>
 <h2>How long we keep it</h2>
 <p>Until you delete your account. Settings → Account Settings → Delete account removes your account, reviews, comments, messages you sent, feedback and your photos straight away.</p>
 <p>Usage data is deleted after 13 months.</p>
@@ -78,4 +82,5 @@ a{color:var(--red)}.card h2{margin-top:0}nav a{margin-right:14px;font-size:14px}
 <h2>Changes</h2>
 <p>If we change this policy, we'll update the date at the top and tell you in the app if the change is important.</p>
 <p class="muted" style="margin-top:36px">© 2026 DTA Digital Studio Ltd. Hunt Halal is a product of DTA Digital Studio Ltd, registered in England and Wales, company no. 17585395. Registered office: The Globe Centre, St James Square, Accrington, BB5 0RE.</p>
-</main></body></html>
+</main><script src="/chat.js" defer></script>
+</body></html>
