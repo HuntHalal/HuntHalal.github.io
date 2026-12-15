@@ -335,7 +335,7 @@
     '.hhc-dots{display:inline-flex;gap:4px}.hhc-dots i{width:6px;height:6px;border-radius:50%;background:#AAA7B6;animation:hhcb 1s infinite}',
     '.hhc-dots i:nth-child(2){animation-delay:.15s}.hhc-dots i:nth-child(3){animation-delay:.3s}',
     '@keyframes hhcb{0%,60%,100%{opacity:.3}30%{opacity:1}}',
-    '@media (max-width:719px){.hhc-btn{bottom:86px;right:14px;width:58px;height:58px}.hhc-btn img{width:46px;height:46px}.hhc-tip{display:none}',
+    '@media (max-width:719px){.hhc-btn{bottom:96px;right:14px;width:58px;height:58px}.hhc-btn img{width:46px;height:46px}.hhc-tip{display:none}',
     '.hhc-panel{right:0;left:0;bottom:0;top:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}.hhc-in{font-size:16px}}',
     '@media (prefers-reduced-motion:reduce){.hhc-btn{transition:none}.hhc-dots i{animation:none}}'
   ].join('\n');
