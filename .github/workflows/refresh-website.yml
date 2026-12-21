@@ -1,0 +1,37 @@
+# Refreshes hunthalal.com from the live Hunt Halal database every Monday morning.
+# To run it now: Actions tab, "Refresh website", "Run workflow".
+name: Refresh website
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [website-update]
+permissions:
+  contents: write
+  pages: write
+concurrency: refresh-website
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild pages from the live database
+        run: python3 .github/site/build.py
+      - name: Save changes
+        id: save
+        run: |
+          git config user.name "Hunt Halal website"
+          git config user.email "hunthalal@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Weekly refresh: listings, town pages and sitemap"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        if: steps.save.outputs.changed == 'yes' && github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -14,7 +14,7 @@
 
   // ---------- settings ----------
   var APP_STORE = 'https://apps.apple.com/gb/app/hunt-halal/id6842270275';
-  var PLAY = 'https://play.google.com/store/apps/details?id=com.hunthalal.app';
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.hunthalal.app&referrer=utm_source%3Dhunthalal.com%26utm_medium%3Dwebsite%26utm_campaign%3Dchat';
   var EMAIL = 'contact@hunthalal.com';
   var API = 'https://fwqowkefvxrsqvrsxewt.supabase.co/rest/v1/places?select=id,name,category,cuisines,town,area,postcode_district,latitude,longitude,halal_scope,halal_basis,evidence,certifier,serves_alcohol,street_address&order=id';
   var KEY = 'sb_publishable_wgtCWCi-61nVFGvC1xKs_Q_fmbfm0BQ';
@@ -135,10 +135,11 @@
     // If the live list can't be reached, use the copy saved with the website (no map points, no extra labels)
     var CAT_LIST = ['fast_food', 'restaurant', 'food_truck', 'dessert', 'cafe', 'butcher'];
     var BASIS_LIST = ['tagged', 'name', 'chain', 'listed'];
+    var EVID_LIST = { 4: 'certified', 5: 'owner', 6: 'community' };
     var fromCopy = function () {
       return fetch('/places.json').then(function (r) { return r.json(); }).then(function (d) {
         return d.map(function (p) {
-          return tidy({ name: p[0], category: CAT_LIST[p[1]], town: p[2], area: p[3], postcode_district: p[4], cuisines: String(p[5] || '').split(', ').filter(Boolean), halal_basis: BASIS_LIST[p[6]], street_address: p[7] || '' });
+          return tidy({ name: p[0], category: CAT_LIST[p[1]], town: p[2], area: p[3], postcode_district: p[4], cuisines: String(p[5] || '').split(', ').filter(Boolean), halal_basis: BASIS_LIST[p[6]], evidence: EVID_LIST[p[6]], street_address: p[7] || '' });
         });
       });
     };
@@ -163,7 +164,7 @@
       lon: p.longitude != null ? Number(p.longitude) : NaN,
       scope: p.halal_scope || null,
       basis: p.halal_basis || null,
-      evidence: p.evidence || null,
+      evidence: p.evidence === 'owner_confirmed' ? 'owner' : p.evidence || null,
       certifier: p.certifier || null,
       alcohol: p.serves_alcohol === true,
       street: p.street_address || '',
@@ -182,6 +183,7 @@
     else if (p.evidence === 'owner') out.push({ t: 'Owner confirmed', k: 'good' });
     else if (p.evidence === 'community') out.push({ t: 'Community reported', k: 'good' });
     else if (p.basis && BASIS[p.basis]) out.push({ t: BASIS[p.basis], k: '' });
+    else out.push({ t: 'Added by our community', k: '' });
     if (p.scope === 'full') out.push({ t: 'Fully halal', k: 'good' });
     if (p.scope === 'options') out.push({ t: 'Only some items halal', k: 'warn' });
     if (p.alcohol) out.push({ t: 'Serves alcohol', k: 'warn' });
@@ -335,7 +337,7 @@
     '.hhc-dots{display:inline-flex;gap:4px}.hhc-dots i{width:6px;height:6px;border-radius:50%;background:#AAA7B6;animation:hhcb 1s infinite}',
     '.hhc-dots i:nth-child(2){animation-delay:.15s}.hhc-dots i:nth-child(3){animation-delay:.3s}',
     '@keyframes hhcb{0%,60%,100%{opacity:.3}30%{opacity:1}}',
-    '@media (max-width:719px){.hhc-btn{bottom:96px;right:14px;width:58px;height:58px}.hhc-btn img{width:46px;height:46px}.hhc-tip{display:none}',
+    '@media (max-width:719px){.hhc-btn.hhc-up{bottom:96px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}.hhc-btn.hhc-hide{opacity:0;visibility:hidden;pointer-events:none}.hhc-btn{bottom:18px;right:14px;width:58px;height:58px}.hhc-btn img{width:46px;height:46px}.hhc-tip{display:none}',
     '.hhc-panel{right:0;left:0;bottom:0;top:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}.hhc-in{font-size:16px}}',
     '@media (prefers-reduced-motion:reduce){.hhc-btn{transition:none}.hhc-dots i{animation:none}}'
   ].join('\n');
@@ -356,6 +358,13 @@
     btn.appendChild(img);
     btn.addEventListener('click', toggle);
     document.body.appendChild(btn);
+    // Home page on phones: the button waits until the search box has scrolled away, then sits above the app bar
+    if (document.querySelector('.hh-mobilebar')) {
+      btn.classList.add('hhc-up');
+      var place = function () { btn.classList.toggle('hhc-hide', (window.scrollY || 0) <= 520); };
+      window.addEventListener('scroll', place, { passive: true });
+      place();
+    }
 
     var seen = false;
     try { seen = sessionStorage.getItem('hhc-tip') === '1'; } catch (e) {}
