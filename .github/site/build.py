@@ -490,6 +490,13 @@ assert b < home.index('<template'), 'home page layout has changed'
 home = home[:a] + ''.join(home_card(r) for r in seed) + home[b:]
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(home)
 
+# ---------- The chat's list of town pages ----------
+chat = open(os.path.join(LIVE, 'chat.js'), encoding='utf-8').read()
+town_js = ',\n'.join(f'    {json.dumps(s)}: {json.dumps(pages[s][0], ensure_ascii=False)}' for s in sorted(pages))
+chat, n_chat = re.subn(r'var TOWN_PAGES = \{.*?\n  \};', lambda m: 'var TOWN_PAGES = {\n' + town_js + '\n  };', chat, count=1, flags=re.S)
+assert n_chat == 1, 'chat.js layout has changed'
+open(os.path.join(OUT, 'chat.js'), 'w', encoding='utf-8').write(chat)
+
 # ---------- Sitemap ----------
 sm = open(os.path.join(LIVE, 'sitemap.xml'), encoding='utf-8').read()
 was_on = dict(re.findall(r'<loc>https://hunthalal.com/(.*?)</loc><lastmod>(.*?)</lastmod>', sm))
