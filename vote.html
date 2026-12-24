@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="description" content="Vote on where to eat. Your mates picked a few halal places: choose one.">
+<link rel="canonical" href="https://hunthalal.com/vote">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fwqowkefvxrsqvrsxewt.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Where are we eating? 🗳️">
+<meta property="og:description" content="Vote for a halal place. No app or account needed.">
+<meta property="og:site_name" content="Hunt Halal">
+<meta name="referrer" content="strict-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where are we eating? Vote · Hunt Halal</title>
+<style>
+:root{--red:#D7263D;--ink:#1C1B29;--muted:#6B6878;--bg:#FFF7F5;--card:#fff;--line:#EEE6E4}
+@media (prefers-color-scheme:dark){:root{--ink:#F4F3F7;--muted:#AAA7B6;--bg:#141418;--card:#1F1F25;--line:#2C2C34}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+.brand{font-weight:800;color:var(--red);font-size:20px}
+h1{font-size:28px;margin:10px 0 4px}h2{font-size:18px;margin:26px 0 6px}
+p,li{font-size:15px}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:16px}
+a{color:var(--red)}.card h2{margin-top:0}nav a{margin-right:14px;font-size:14px}
+main{max-width:520px}
+h1{line-height:1.2}
+input{width:100%;height:50px;margin-top:16px;padding:0 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--red);background:rgba(215,38,61,.12)}
+.who{flex:1;min-width:0}.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n{font-size:22px;font-weight:800}.lead .n{color:var(--red)}
+.track{height:6px;margin-top:12px;border-radius:3px;background:var(--line);overflow:hidden}.track i{display:block;height:6px;border-radius:3px;background:var(--red)}
+.warn{display:block;font-size:13px;font-weight:600;color:#B45309}@media (prefers-color-scheme:dark){.warn{color:#F7B267}}
+.names{margin:6px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+button,.btn{display:block;width:100%;min-height:46px;margin-top:12px;padding:11px 16px;font:inherit;font-weight:700;text-align:center;text-decoration:none;color:var(--red);background:none;border:1.5px solid var(--red);border-radius:999px;cursor:pointer}
+button[aria-pressed=true],.btn.full{color:#fff;background:var(--red)}button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #F7963B;outline-offset:2px}
+.card.mine{border-color:var(--red)}.msg{min-height:22px;margin:10px 0 0;color:var(--red);font-weight:600}
+.stores{display:flex;gap:10px}.stores .btn{flex:1}[hidden]{display:none!important}
+</style></head><body><main>
+<a href="/" class="brand" style="text-decoration:none">Hunt Halal</a>
+<h1 id="title">Where are we eating?</h1>
+<p id="info" class="muted" style="margin:4px 0 0">Loading the vote…</p>
+<input id="name" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="given-name" hidden>
+<p id="msg" class="msg" role="alert"></p>
+<div id="places"></div>
+<div id="app" class="card" hidden>
+<h2>Find halal food near you</h2>
+<p style="margin:0">Hunt Halal is free, with thousands of halal places across the UK.</p>
+<a id="open" class="btn full" href="#">Open in the app</a>
+<div class="stores"><a class="btn" href="https://apps.apple.com/gb/app/hunt-halal/id6842270275">iPhone</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.hunthalal.app&amp;referrer=utm_source%3Dhunthalal.com%26utm_medium%3Dvote">Android</a></div>
+</div>
+<p class="muted" style="margin-top:24px">Anyone with this link can see the names and votes. Votes are deleted after 30 days. Always check with the business that it’s halal. <a href="privacy">Privacy policy</a></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://fwqowkefvxrsqvrsxewt.supabase.co/rest/v1/rpc/';
+  var KEY = 'sb_publishable_wgtCWCi-61nVFGvC1xKs_Q_fmbfm0BQ';
+  var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  var $ = function (id) { return document.getElementById(id); };
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
+
+  // The link has the vote's id in 22 short characters
+  function longId(s) {
+    if (!/^[A-Za-z0-9_-]{22}$/.test(s || '')) return null;
+    var bits = '', hex = '';
+    for (var i = 0; i < 22; i++) bits += ('00000' + ABC.indexOf(s[i]).toString(2)).slice(-6);
+    for (var j = 0; j < 128; j += 4) hex += parseInt(bits.slice(j, j + 4), 2).toString(16);
+    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+  }
+  var id = longId(new URLSearchParams(location.search).get('v'));
+  var voter = get('hh-voter');
+  if (!/^[A-Za-z0-9]{28}$/.test(voter || '')) {
+    var r = crypto.getRandomValues(new Uint8Array(28));
+    voter = Array.prototype.map.call(r, function (b) { return ABC[b % 62]; }).join('');
+    put('hh-voter', voter);
+  }
+  var busy = false, timer = null, shown = '';
+  $('name').value = get('hh-vote-name') || '';
+
+  function call(fn, body) {
+    return fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+      return res.json().then(function (d) {
+        if (!res.ok) throw new Error(d && d.code === 'P0001' ? d.message : 'Something went wrong. Please try again.');
+        return d;
+      });
+    }, function () { throw new Error('Can’t connect. Check your internet and try again.'); });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function initials(n) { return n.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('') || '?'; }
+  function left(t) { var m = Math.max(1, Math.round((new Date(t) - Date.now()) / 60000)); return m >= 90 ? Math.round(m / 60) + ' hours left' : m >= 60 ? '1 hour left' : m + ' min left'; }
+
+  function show(v) {
+    if (!v) {
+      $('title').textContent = 'This vote has gone';
+      $('info').textContent = 'Votes are deleted after 30 days, or the link might be wrong.';
+      $('name').hidden = true; $('places').textContent = ''; $('app').hidden = false; $('open').hidden = true;
+      clearInterval(timer); return;
+    }
+    var most = Math.max.apply(null, v.places.map(function (p) { return p.voters.length; }));
+    var winners = most ? v.places.filter(function (p) { return p.voters.length === most; }) : [];
+    $('title').textContent = !v.closed ? 'Where are we eating?' : !winners.length ? 'Nobody voted' : winners.length === 1 ? winners[0].name + ' wins!' : 'It’s a draw!';
+    $('info').textContent = v.votes + (v.votes === 1 ? ' vote' : ' votes') + ' · ' + (v.closed ? 'Vote finished' : v.maker + ' started this · ' + left(v.closes_at));
+    $('name').hidden = v.closed; $('app').hidden = false; $('open').href = 'hunthalal://vote/' + v.id;
+    if (v.closed) clearInterval(timer);
+    var now = JSON.stringify([v.places, v.my_place, v.closed]);
+    if (now === shown) return; // nothing new, so don't redraw under someone's finger
+    shown = now;
+    var box = $('places'); box.textContent = '';
+    v.places.forEach(function (p) {
+      var mine = v.my_place === p.id;
+      var card = el('div', 'card' + (mine ? ' mine' : '') + (most && p.voters.length === most ? ' lead' : ''));
+      var top = el('div', 'top'), who = el('div', 'who');
+      top.appendChild(el('div', 'logo', initials(p.name)));
+      who.appendChild(el('b', '', p.name));
+      who.appendChild(el('span', 'muted', [p.town, p.review_count ? '★ ' + Number(p.rating).toFixed(1) : ''].filter(Boolean).join(' · ')));
+      var warn = p.serves_pork ? 'Only some items halal, and pork is served' : p.halal_scope === 'options' ? 'Only some items halal' : '';
+      if (warn) who.appendChild(el('span', 'warn', warn));
+      top.appendChild(who); top.appendChild(el('span', 'n', p.voters.length)); card.appendChild(top);
+      var track = el('div', 'track'), bar = el('i'); bar.style.width = (v.votes ? Math.round(p.voters.length / v.votes * 100) : 0) + '%'; track.appendChild(bar); card.appendChild(track);
+      if (p.voters.length) card.appendChild(el('p', 'names', p.voters.join(', ')));
+      if (!v.closed) {
+        var b = el('button', '', mine ? '✓ Your vote' : v.my_place ? 'Vote for this instead' : 'Vote for this');
+        b.type = 'button'; b.setAttribute('aria-pressed', mine); b.disabled = mine;
+        b.onclick = function () { cast(p.id, b); };
+        card.appendChild(b);
+      }
+      box.appendChild(card);
+    });
+  }
+  function cast(place, b) {
+    var name = $('name').value.trim();
+    if (!name) { $('msg').textContent = 'Add your name first, so your mates know who voted.'; $('name').focus(); return; }
+    if (busy) return;
+    busy = true; b.disabled = true; $('msg').textContent = '';
+    call('cast_food_vote', { p_id: id, p_voter: voter, p_name: name, p_place: place })
+      .then(function (v) { put('hh-vote-name', name); show(v); })
+      .catch(function (e) { $('msg').textContent = e.message; b.disabled = false; })
+      .then(function () { busy = false; });
+  }
+  function load() {
+    if (busy || document.hidden) return;
+    call('food_vote', { p_id: id, p_voter: voter }).then(function (v) { if (!busy) show(v); }).catch(function (e) { if (!shown) $('info').textContent = e.message; });
+  }
+  if (!id) show(null); else { load(); timer = setInterval(load, 6000); document.addEventListener('visibilitychange', load); }
+})();
+</script>
+</body></html>
