@@ -59,9 +59,17 @@ e = lambda s: html.escape(str(s or ''), quote=True)
 fmt = lambda n: f'{n:,}'
 
 # ---------- Which towns get a page ----------
+# Places say their real town (Batley, Smethwick...). Some pages cover a few neighbouring towns, so those places stay on them.
+PAGE_OF = {t: main for main, towns in {
+    'Huddersfield': ['Batley', 'Dewsbury', 'Mirfield', 'Liversedge', 'Heckmondwike', 'Holmfirth', 'Cleckheaton'],
+    'West Bromwich': ['Smethwick', 'Oldbury', 'Rowley Regis', 'Cradley Heath', 'Wednesbury', 'Tipton'],
+    'Halifax': ['Brighouse', 'Elland', 'Sowerby Bridge', 'Hebden Bridge', 'Todmorden'],
+    'Ashton-under-Lyne': ['Denton', 'Audenshaw', 'Droylsden', 'Hyde', 'Stalybridge', 'Dukinfield'],
+    'Nelson': ['Colne', 'Barnoldswick'], 'Blackburn': ['Darwen'], 'Brighton': ['Hove'], 'Bournemouth': ['Poole', 'Christchurch'],
+}.items() for t in towns}
 by_town = C.defaultdict(list)
 for p in places:
-    by_town[p['town']].append(p)
+    by_town[PAGE_OF.get(p['town'], p['town'])].append(p)
 
 ALIAS = {'accrington-hyndburn': 'Accrington', 'nelson-pendle': 'Nelson', 'halifax-calderdale': 'Halifax',
          'huddersfield-dewsbury-batley': 'Huddersfield', 'west-bromwich-smethwick': 'West Bromwich',
@@ -124,6 +132,8 @@ def rank(p):
 def card(p):
     tag, colour = CAT_TAG.get(p['category'], CAT_TAG['restaurant'])
     meta = [f'<span style="color:{colour};font-weight:600">{tag}</span>']
+    if p['town'] in PAGE_OF:
+        meta.append(e(p['town']))
     if p.get('area') and p['area'] != p['town']:
         meta.append(e(p['area']))
     if p.get('cuisines'):
@@ -412,7 +422,7 @@ for s in sorted(pages, key=lambda x: pages[x][0].lower()):
     groups[pages[s][0][0].upper()].append(s)
 az = ''.join(f'<h3>{L}</h3><ul class="chips">' + ''.join(f'<li><a href="/halal-food/{s}">{e(pages[s][0])}</a></li>' for s in groups[L]) + '</ul>' for L in sorted(groups))
 idx = re.sub(r'(<h2>All towns A to Z</h2>\s*).*?(<div class="app">)', lambda m: m.group(1) + az + '\n' + m.group(2), idx, flags=re.S)
-n_towns = len([t for t in by_town if t])
+n_towns = len({p['town'] for p in places if p['town']})
 idx_desc = f'Find halal food near you in {len(pages)} UK towns and cities: {fmt(listed)} halal restaurants, takeaways and butchers, each showing how it is known to be halal.'
 idx_desc = fit_desc([idx_desc])
 idx = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(")', lambda m: m.group(1) + e(idx_desc) + m.group(2), idx)
@@ -443,7 +453,7 @@ for s in popular:
     if len(seed) == 6:
         break
 butchers = sum(1 for p in places if p['category'] == 'butcher')
-n_towns = len([t for t in by_town if t])
+n_towns = len({p['town'] for p in places if p['town']})
 SEED = {'total': TOTAL, 'places': TOTAL // 500 * 500, 'butchers': butchers // 100 * 100, 'towns': n_towns, 'rows': seed}
 home = OLD['index.html']
 home = re.sub(r'var SEED = \{.*?\};\n', lambda m: 'var SEED = ' + json.dumps(SEED, ensure_ascii=False).replace('<', '\\u003c') + ';\n', home, count=1)
